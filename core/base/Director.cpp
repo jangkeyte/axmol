@@ -177,11 +177,6 @@ Director::~Director()
     _rendererRecreatedListener = nullptr;
 #endif
 
-#if AX_ENABLE_SCRIPT_BINDING
-    // !!!ScriptEngine instance depends on _scheduler, so must dtor before _scheduler
-    ScriptEngineManager::destroyInstance();
-#endif
-
     AX_SAFE_RELEASE(_scheduler);
     AX_SAFE_RELEASE(_actionManager);
 
@@ -205,6 +200,12 @@ Director::~Director()
 
     /** clean auto release pool. */
     PoolManager::destroyInstance();
+
+#if AX_ENABLE_SCRIPT_BINDING
+    // Script handler entries are autoreleased, so clear their pool while the
+    // script engine is still available to remove their Lua handlers.
+    ScriptEngineManager::destroyInstance();
+#endif
 
     AX_SAFE_DELETE(_jobSystem);
 
